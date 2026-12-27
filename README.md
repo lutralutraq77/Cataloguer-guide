@@ -1,6 +1,6 @@
-# Catledger user guide
+# Cataloguer user guide
 
-The user guide for Catledger, stock, listings and sales software for a bookshop.
+The user guide for Cataloguer, stock, listings and sales software for a bookshop.
 
 To read it, open `index.html` in a browser.
 
