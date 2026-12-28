@@ -25,31 +25,34 @@ const settings=async(p,page)=>{await p.keyboard.press('Control+,');await p.waitF
 fs.mkdirSync(OUT,{recursive:true});
 
 const M=p=>p.locator('.modal').last();
-await shot('dashboard',{h:1732},async p=>{},[
+await shot('dashboard',{h:2001},async p=>{},[
  [p=>p.locator('.nv',{hasText:'Dashboard'}),'Main tabs. A number shows work waiting there.'],
  [p=>p.getByPlaceholder(/Search books/),'Search everything, or scan a barcode.'],
  [p=>p.locator('button.vi',{hasText:'Synced'}),'Last order sync and last backup. Click for more.'],
- [p=>p.getByText('Orders (7d)'),'Sent in the last 7 days, plus every order still to ship.'],
  [p=>p.locator('.r2att-h'),'What needs a person, each with a button to deal with it.'],
  [p=>p.getByText('To ship (',{exact:false}),'Orders to send. Tick one once it is packed.'],
- [p=>p.getByRole('button',{name:'Cancelled',exact:true}),'Cancelled orders, and what to do about the book.'],
+ [p=>p.getByRole('button',{name:/^Owed/}),'Unpaid sales. Cancelled orders are beside them.'],
  [p=>p.getByRole('button',{name:/Add or import orders/}),'Add an order by hand, or import an order file.'],
+ [p=>p.getByRole('button',{name:'Can’t find it'}).first(),'Press this if a book isn’t on its shelf.'],
  [p=>p.getByText('Waiting for payment').first(),'Not ready to send yet, and why.']]);
-await shot('inventory',{},async p=>{await nav(p,'Inventory')},[
+await shot('inventory',{h:1060},async p=>{await nav(p,'Inventory')},[
  [p=>p.locator('[data-inv=list]'),'Record shows one book; Table shows the list.'],
  [p=>p.locator('button',{hasText:/^Available/}).first(),'Filter by status.'],
- [p=>p.locator('button[aria-label="Show stock from"]'),'Show only one AI Entry batch.'],
+ [p=>p.locator('[data-filter=need]'),'Books with something missing.'],
+ [p=>p.locator('button[aria-label="Show stock from"]'),'Show one category, topic or AI Entry batch.'],
  [p=>p.getByRole('button',{name:/Bulk edit/}),'Change many books at once, with a preview and Undo.'],
  [p=>p.getByText('Condition & features').first(),'The record’s tabs. Versions shows every change.'],
+ [p=>p.locator('.r7ce').first(),'How the book will print in a catalogue.'],
  [p=>p.getByRole('button',{name:/^More/}),'More actions: images, lists, catalogues, duplicate, delete.']]);
 await shot('addimages',{},async p=>{await nav(p,'Inventory');await p.getByRole('button',{name:/^More/}).first().click();await p.waitForTimeout(300);await p.locator('.menu button',{hasText:'Add images'}).first().click();await p.waitForTimeout(700)},[
  [p=>M(p).getByText('Drop photos here',{exact:false}),'Drop photos here, or browse for files.'],
  [p=>M(p).getByText('Or add from'),'Add from a phone, a scanner, a scanned file or a web address.'],
  [p=>M(p).getByText('Already on this record'),'Photos the book already has.'],
  [p=>M(p).getByRole('button',{name:'Add images'}),'Save the new photos to the record.']]);
-await shot('marksold',{},async p=>{await nav(p,'Inventory');await p.getByRole('button',{name:/Mark sold/}).first().click();await p.waitForTimeout(700)},[
+await shot('marksold',{h:880},async p=>{await nav(p,'Inventory');await p.getByRole('button',{name:/Mark sold/}).first().click();await p.waitForTimeout(700)},[
  [p=>M(p).getByText('Source').first(),'Where the sale came from. Sold in shop is first.'],
  [p=>M(p).getByText('Price').first(),'Leave empty if the till took the money.'],
+ [p=>M(p).getByText('Payment method').first(),'Choose Unpaid if they’ll pay later.'],
  [p=>M(p).getByText('Delivery').first(),'Handed over, or To post if it needs sending.'],
  [p=>M(p).getByRole('button',{name:'Mark sold'}),'Save. Every live listing is withdrawn at once.']]);
 await shot('listings',{h:1488},async p=>{await nav(p,'Listings')},[
@@ -64,7 +67,9 @@ await shot('listings',{h:1488},async p=>{await nav(p,'Listings')},[
  [p=>p.getByText('Upload history').first(),'Every upload and feed file, with results.']]);
 await shot('contacts',{},async p=>{await nav(p,'Contacts')},[
  [p=>p.getByText('Customers').first(),'Customers, Trade and Suppliers.'],
- [p=>p.getByRole('button',{name:/New contact/}),'Add a contact.']]);
+ [p=>p.getByRole('button',{name:/New contact/}),'Add a contact.'],
+ [p=>p.getByText(/^Owes £/).first(),'What a customer still owes you.'],
+ [p=>p.getByText('Same person?').first(),'Two contacts with the same email or phone number.']]);
 await shot('catalogs',{},async p=>{await nav(p,'Catalogues')},[
  [p=>p.getByRole('button',{name:/New catalog/}),'Start a catalogue.'],
  [p=>p.getByText('Winter List 2026',{exact:false}).first(),'Open a catalogue to edit its intro and entries.'],
@@ -115,17 +120,18 @@ await shot('batches',{h:1484},async p=>{await ai(p)},[
  [(p)=>p.frames()[1].locator('#queued .lab'),'Photos from a phone or the watched folder wait here.'],
  [(p)=>p.frames()[1].getByText('Ready to verify').first(),'Each batch with its stage and progress.'],
  [(p)=>p.frames()[1].getByText('Print shelf labels…').first().locator('xpath=..'),'Retry or approve a batch, print its shelf labels, or export its books.'],
- [(p)=>p.frames()[1].getByText('Browse by category'),'Browse approved stock by category.']]);
+ [(p)=>p.frames()[1].getByText('Browse by category'),'The books being worked on, by category.']]);
 await shot('verify',{},async p=>{await ai(p,'Verify groups')},[
  [(p)=>p.frames()[1].getByText('2 to verify'),'Groups waiting for you. Each should be one book.'],
  [(p)=>p.frames()[1].getByText('photo 1 of 5',{exact:false}),'Flip through the photos with ← →.'],
  [(p)=>p.frames()[1].getByText('Notes for the listing writer'),'Notes here go to the listing writer.'],
  [(p)=>p.frames()[1].getByText('Photos & grouping'),'Split or merge groups; fix photo order.'],
  [(p)=>p.frames()[1].getByText('Verify ✓'),'Verify sends the group on for writing.']]);
-await shot('review',{},async p=>{const f=await ai(p,'Review listings');await f.getByText('Atlas of the Norfolk Broads').first().click();await p.waitForTimeout(3200)},[
+await shot('review',{h:880},async p=>{const f=await ai(p,'Review listings');await f.getByText('Atlas of the Norfolk Broads').first().click();await p.waitForTimeout(3200)},[
  [(p)=>p.frames()[1].getByText('Pending',{exact:true}).first(),'Pending, Flagged, Recent and Failed.'],
  [(p)=>p.frames()[1].getByText('Bibliographic record'),'The drafted listing: check every field.'],
  [(p)=>p.frames()[1].getByText('ASIN',{exact:true}).first().locator('xpath=..'),'The book’s Amazon page, found from its ISBN.'],
+ [(p)=>p.frames()[1].locator('#r7tp'),'Topics the AI chose. Take one off, or add another.'],
  [(p)=>p.frames()[1].getByRole('button',{name:/Edit/}).first(),'Edit fixes the draft.'],
  [(p)=>p.frames()[1].getByRole('button',{name:/^R\s*Approve/}).first(),'Approve puts the book into Inventory.']]);
 await shot('prompts',{},async p=>{const f=await ai(p,'Prompts');await f.locator('#pwIn').fill('123');await f.locator('#pwGo').click();await p.waitForTimeout(900)},[
