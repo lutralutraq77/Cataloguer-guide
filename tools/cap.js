@@ -25,11 +25,11 @@ const settings=async(p,page)=>{await p.keyboard.press('Control+,');await p.waitF
 fs.mkdirSync(OUT,{recursive:true});
 
 const M=p=>p.locator('.modal').last();
-await shot('dashboard',{h:1536},async p=>{},[
+await shot('dashboard',{h:1732},async p=>{},[
  [p=>p.locator('.nv',{hasText:'Dashboard'}),'Main tabs. A number shows work waiting there.'],
  [p=>p.getByPlaceholder(/Search books/),'Search everything, or scan a barcode.'],
  [p=>p.locator('button.vi',{hasText:'Synced'}),'Last order sync and last backup. Click for more.'],
- [p=>p.getByText('Orders (7d)'),'Orders to send this week. Shop sales show as “+N sold in shop”.'],
+ [p=>p.getByText('Orders (7d)'),'Sent in the last 7 days, plus every order still to ship.'],
  [p=>p.locator('.r2att-h'),'What needs a person, each with a button to deal with it.'],
  [p=>p.getByText('To ship (',{exact:false}),'Orders to send. Tick one once it is packed.'],
  [p=>p.getByRole('button',{name:'Cancelled',exact:true}),'Cancelled orders, and what to do about the book.'],
@@ -114,7 +114,7 @@ await shot('batches',{h:1484},async p=>{await ai(p)},[
  [(p)=>p.frames()[1].getByText('Waiting for you'),'Work waiting at each human check.'],
  [(p)=>p.frames()[1].locator('#queued .lab'),'Photos from a phone or the watched folder wait here.'],
  [(p)=>p.frames()[1].getByText('Ready to verify').first(),'Each batch with its stage and progress.'],
- [(p)=>p.frames()[1].getByText('Print labels…').first().locator('xpath=..'),'Retry or approve a batch, print its labels, or export its books.'],
+ [(p)=>p.frames()[1].getByText('Print shelf labels…').first().locator('xpath=..'),'Retry or approve a batch, print its shelf labels, or export its books.'],
  [(p)=>p.frames()[1].getByText('Browse by category'),'Browse approved stock by category.']]);
 await shot('verify',{},async p=>{await ai(p,'Verify groups')},[
  [(p)=>p.frames()[1].getByText('2 to verify'),'Groups waiting for you. Each should be one book.'],
