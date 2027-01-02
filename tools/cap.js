@@ -59,7 +59,7 @@ await shot('listings',{h:1488},async p=>{await nav(p,'Listings')},[
  [p=>p.getByText('All channels').first(),'Show one marketplace.'],
  [p=>p.getByRole('button',{name:/Review queue/}),'Uploads waiting for you, while live sending is off.'],
  [p=>p.getByRole('button',{name:/Prepare uploads/}),'Build the uploads for the books you choose.'],
- [p=>p.locator('[data-lst=Draft]'),'Drafts from AI Entry. They wait until you queue them.'],
+ [p=>p.locator('[data-lst=Draft]'),'Books from AI Entry, not sent yet. They wait until you queue them.'],
  [p=>p.getByText('Failed').first(),'Counts by status. Click one to filter.'],
  [p=>p.locator('.cat-gap').first(),'A category that needs fixing, shown once for all its books.'],
  [p=>p.getByRole('button',{name:'Choose…'}).first(),'An Amazon row that waits for you says what it needs.'],
