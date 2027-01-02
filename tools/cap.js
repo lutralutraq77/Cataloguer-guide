@@ -25,7 +25,7 @@ const settings=async(p,page)=>{await p.keyboard.press('Control+,');await p.waitF
 fs.mkdirSync(OUT,{recursive:true});
 
 const M=p=>p.locator('.modal').last();
-await shot('dashboard',{h:2001},async p=>{},[
+await shot('dashboard',{h:2103},async p=>{},[
  [p=>p.locator('.nv',{hasText:'Dashboard'}),'Main tabs. A number shows work waiting there.'],
  [p=>p.getByPlaceholder(/Search books/),'Search everything, or scan a barcode.'],
  [p=>p.locator('button.vi',{hasText:'Synced'}),'Last order sync and last backup. Click for more.'],
